@@ -1,0 +1,283 @@
+{
+  "demo": true,
+  "activeUser": "alexis",
+  "popular": [
+    "pluto",
+    "route",
+    "batman",
+    "sommet",
+    "monster",
+    "daytripper",
+    "combat",
+    "death"
+  ],
+  "works": [
+    {
+      "id": "pluto",
+      "title": "Pluto",
+      "category": "manga",
+      "authors": "Naoki Urasawa · D’après Osamu Tezuka",
+      "coverIsbn": "9782505002093",
+      "coverUrl": "https://bdi.dlpdomain.com/album/9782505002093-couv.jpg",
+      "volumes": 8,
+      "edition": null,
+      "volumeIsbns": [
+        "9782505002093",
+        "9782505002109",
+        "9782505008729",
+        "9782505009122",
+        "9782505009665",
+        "9782505010289",
+        "9782505010814",
+        "9782505011781"
+      ]
+    },
+    {
+      "id": "route",
+      "title": "La Route",
+      "category": "bd",
+      "authors": "Manu Larcenet · D’après Cormac McCarthy",
+      "coverIsbn": "9782205208153",
+      "coverUrl": "https://bdi.dlpdomain.com/album/9782205208153-couv.jpg",
+      "volumes": 1,
+      "edition": null,
+      "volumeIsbns": []
+    },
+    {
+      "id": "batman",
+      "title": "Batman Année Un",
+      "category": "comics",
+      "authors": "Frank Miller · David Mazzucchelli",
+      "coverIsbn": "9791026828570",
+      "coverUrl": "https://bdi.dlpdomain.com/album/9791026828570-couv.jpg",
+      "volumes": 1,
+      "edition": null,
+      "volumeIsbns": []
+    },
+    {
+      "id": "sommet",
+      "title": "Le Sommet des dieux",
+      "category": "manga",
+      "authors": "Jirō Taniguchi · Baku Yumemakura",
+      "coverIsbn": "9782505004899",
+      "coverUrl": "https://bdi.dlpdomain.com/album/9782505004899-couv.jpg",
+      "volumes": 5,
+      "edition": null,
+      "volumeIsbns": [
+        "9782505004899",
+        "9782505007692",
+        "9782505007708",
+        "9782505007715",
+        "9782505007722"
+      ]
+    },
+    {
+      "id": "monster",
+      "title": "Monster",
+      "category": "manga",
+      "authors": "Naoki Urasawa",
+      "coverIsbn": "9782505009993",
+      "coverUrl": "https://bdi.dlpdomain.com/album/9782505009993-couv.jpg",
+      "volumes": 9,
+      "edition": "Intégrale Deluxe",
+      "volumeIsbns": [
+        "9782505009993",
+        "9782505010005",
+        "9782505010593",
+        "9782505010968",
+        "9782505012139",
+        "9782505012641",
+        "9782505013983",
+        "9782505014928",
+        "9782505015260"
+      ]
+    },
+    {
+      "id": "daytripper",
+      "title": "Daytripper",
+      "category": "comics",
+      "authors": "Fábio Moon · Gabriel Bá",
+      "coverIsbn": "9782365770132",
+      "coverUrl": "https://bdi.dlpdomain.com/album/9782365770132-couv.jpg",
+      "volumes": 1,
+      "edition": null,
+      "volumeIsbns": []
+    },
+    {
+      "id": "combat",
+      "title": "Le Combat ordinaire",
+      "category": "bd",
+      "authors": "Manu Larcenet",
+      "coverIsbn": "9782205054255",
+      "coverUrl": "https://bdi.dlpdomain.com/album/9782205054255-couv.jpg",
+      "volumes": 4,
+      "edition": null,
+      "volumeIsbns": [
+        "9782205054255",
+        "9782205055894",
+        "9782205057911",
+        "9782205061406"
+      ]
+    },
+    {
+      "id": "death",
+      "title": "Death Note",
+      "category": "manga",
+      "authors": "Tsugumi Ōba · Takeshi Obata",
+      "coverIsbn": "9782505000327",
+      "coverUrl": "https://bdi.dlpdomain.com/album/9782505000327-couv.jpg",
+      "volumes": 12,
+      "edition": null,
+      "volumeIsbns": [
+        "9782505000327",
+        "9782505000426",
+        "9782505000792",
+        "9782505001065",
+        "9782505001614",
+        "9782505001812",
+        "9782505001997",
+        "9782505002697",
+        "9782505002970",
+        "9782505003038",
+        "9782505003694",
+        "9782505004295"
+      ]
+    }
+  ],
+  "profiles": [
+    {
+      "id": "alexis",
+      "name": "Moi",
+      "bio": "",
+      "following": [
+        "loulit",
+        "noe"
+      ],
+      "top": []
+    },
+    {
+      "id": "loulit",
+      "name": "Lou lit",
+      "bio": "Je prête mes mangas. Je les revois rarement.",
+      "top": [
+        "monster",
+        "daytripper",
+        "sommet",
+        "pluto"
+      ]
+    },
+    {
+      "id": "noe",
+      "name": "Noé",
+      "bio": "Des BD, du café et des piles qui penchent.",
+      "top": [
+        "combat",
+        "route",
+        "batman",
+        "daytripper"
+      ]
+    },
+    {
+      "id": "ines",
+      "name": "Inès",
+      "bio": "Je commence toujours par regarder le dessin.",
+      "top": [
+        "sommet",
+        "pluto",
+        "combat",
+        "monster"
+      ]
+    }
+  ],
+  "reviews": [
+    {
+      "id": "lou-pluto",
+      "user": "loulit",
+      "work": "pluto",
+      "stars": 4,
+      "text": "Je préfère Monster, mais si tu me demandes par lequel commencer, je te prête Pluto.",
+      "minutesAgo": 12,
+      "spoiler": false
+    },
+    {
+      "id": "noe-combat",
+      "user": "noe",
+      "work": "combat",
+      "stars": 5,
+      "text": "Je le relis dix ans après. Cette fois, c’est le père de Marco qui me touche le plus.",
+      "minutesAgo": 60,
+      "spoiler": false
+    },
+    {
+      "id": "ines-sommet",
+      "user": "ines",
+      "work": "sommet",
+      "stars": 5,
+      "text": "J’ai froid rien qu’en y repensant.",
+      "minutesAgo": 150,
+      "spoiler": false
+    },
+    {
+      "id": "lou-death",
+      "user": "loulit",
+      "work": "death",
+      "stars": 3,
+      "text": "J’aurais mis cinq étoiles si la série s’était arrêtée plus tôt.",
+      "minutesAgo": 1480,
+      "spoiler": false
+    },
+    {
+      "id": "lou-monster",
+      "user": "loulit",
+      "work": "monster",
+      "stars": 5,
+      "text": "",
+      "minutesAgo": 3500,
+      "spoiler": false
+    },
+    {
+      "id": "noe-route",
+      "user": "noe",
+      "work": "route",
+      "stars": 4,
+      "text": "",
+      "minutesAgo": 3900,
+      "spoiler": false
+    },
+    {
+      "id": "lou-day",
+      "user": "loulit",
+      "work": "daytripper",
+      "stars": 5,
+      "text": "",
+      "minutesAgo": 4000,
+      "spoiler": false
+    },
+    {
+      "id": "noe-batman",
+      "user": "noe",
+      "work": "batman",
+      "stars": 4.5,
+      "text": "",
+      "minutesAgo": 6200,
+      "spoiler": false
+    }
+  ],
+  "replies": [
+    {
+      "target": "top:loulit",
+      "user": "noe",
+      "text": "Monster devant Pluto, vraiment ?"
+    },
+    {
+      "target": "top:loulit",
+      "user": "loulit",
+      "text": "Oui, même si je conseille Pluto en premier."
+    },
+    {
+      "target": "review:lou-pluto",
+      "user": "ines",
+      "text": "Je veux bien emprunter le premier tome !"
+    }
+  ]
+}

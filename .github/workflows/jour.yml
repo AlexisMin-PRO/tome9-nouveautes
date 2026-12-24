@@ -1,0 +1,28 @@
+# Chaque jour : récupère les nouveautés de la BnF et publie « public/nouveautes.json ».
+name: Nouveautés du jour
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: nouveautes
+jobs:
+  jour:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - run: npm run jour
+      - name: Publier
+        run: |
+          git add donnees/notices.json public/nouveautes.json
+          git diff --cached --quiet && exit 0
+          git config user.name 'nouveautes'
+          git config user.email 'nouveautes@users.noreply.github.com'
+          git commit -m "Nouveautés du $(date +%F)"
+          git push

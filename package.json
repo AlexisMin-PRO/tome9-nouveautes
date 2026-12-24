@@ -1,0 +1,10 @@
+{
+  "name": "tome9-nouveautes",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "jour": "node jour.mjs",
+    "test": "node --test tests/*.test.mjs"
+  }
+}
