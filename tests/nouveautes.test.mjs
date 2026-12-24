@@ -133,3 +133,34 @@ test('seule une première de couverture compte comme image', async () => {
   assert.deepEqual([...(await pictured(['cb1'], async () => xml(1, ['cb1'], zone('C1'))))], ['cb1']);
   assert.deepEqual([...(await pictured(['cb1'], async () => xml(1, ['cb1'], zone('C4'))))], []);
 });
+
+test('les dates viennent de la notice, puis des annonces relues, et les livres récents arrivent sans date', () => {
+  const dated = (ark, title, number, d, created) => {
+    const author = title.startsWith('Kaiju') ? 'Naoya Matsumoto' : 'Sora Aoki';
+    const record = notice(ark, title, number, { created, author });
+    record.fields.find(([tag]) => tag === '210')[1].find(([code]) => code === 'd')[1] = d;
+    return record;
+  };
+  const { file } = run(
+    [
+      dated('f5', 'Les marées de la lune', 5, '03/12/2026', '20261203'),
+      dated('f6', 'Les marées de la lune', 6, 'DL 2026', '20261210'),
+      dated('f7', 'Les marées de la lune', 7, '2027', '20261220'),
+      dated('f17', 'Kaiju n° 8', 17, 'DL 2026', '20261001'),
+      dated('f18', 'Kaiju n° 8', 18, 'DL 2021', '20261220'),
+    ],
+    { announced: [{ oeuvre: 'lune', tome: 7, date: '2027-02-03', sources: ['https://exemple.fr'] }, { oeuvre: 'kaiju', tome: 19, date: '2027-01', sources: ['https://exemple.fr'] }] },
+  );
+  assert.deepEqual(file.sorties, [['lune', 5, '2026-12-03'], ['kaiju', 19, '2027-01'], ['lune', 7, '2027-02-03']]);
+  // Le 17 est arrivé il y a trop longtemps, le 18 est un vieux livre.
+  assert.deepEqual(file.arrivees, [['lune', 6, '2026-12-10']]);
+  // Une annonce ne crée pas le tome : il s'ajoute quand la BnF l'enregistre.
+  assert.equal(file.tomes.kaiju.total, 18);
+});
+
+test('une annonce mal écrite arrête le passage', () => {
+  const good = { oeuvre: 'lune', tome: 5, date: '2027-01-06', sources: ['https://exemple.fr'] };
+  assert.doesNotThrow(() => run([], { announced: [good] }));
+  for (const wrong of [{ oeuvre: 'inconnue' }, { date: '2027-02-31' }, { date: '06/01/2027' }, { tome: 0 }, { sources: [] }])
+    assert.throws(() => run([], { announced: [{ ...good, ...wrong }] }), /Annonce illisible/);
+});

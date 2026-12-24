@@ -112,15 +112,42 @@ function homeOf(book, index, byAuthor) {
   return { work: next.length === 1 ? next[0] : undefined, namesake: true };
 }
 
+/** Jours pendant lesquels un tome reste annoncé après sa sortie ou son arrivée. L'app applique la même durée. */
+const RECENT_DAYS = 45;
+const dayBefore = (today, days) => new Date(Date.parse(today) - days * 86_400_000).toISOString().slice(0, 10);
+
+/**
+ * Date de sortie imprimée dans la notice : un jour (« 27/08/2026 »), sinon une année à venir. Une année en
+ * cours ou passée ne dit rien de plus que la notice elle-même.
+ */
+export function releaseOf(record, today) {
+  const text = ['210', '214'].flatMap((tag) => values(record, tag, 'd')).join(' ');
+  const [, day, month, year] = text.match(/\b(0[1-9]|[12]\d|3[01])\/(0[1-9]|1[0-2])\/(20\d\d)\b/) ?? [];
+  if (day) return `${year}-${month}-${day}`;
+  const [only] = text.match(/\b20\d\d\b/) ?? [];
+  return only > today.slice(0, 4) ? only : null;
+}
+
+/** Annonces relues à la main. Une faute de frappe arrête le passage, plutôt que de publier une date fausse. */
+export function readAnnouncements(rows, works) {
+  return rows.map(({ oeuvre, tome, date, sources }) => {
+    const real = /^\d{4}(-\d\d){0,2}$/.test(date) && new Date(date).toISOString().startsWith(date);
+    if (!works.has(oeuvre) || !Number.isInteger(tome) || tome < 1 || tome > MAX_VOLUMES || !real || !sources?.length)
+      throw new Error(`Annonce illisible : ${oeuvre}, tome ${tome}, ${date}`);
+    return [oeuvre, tome, date];
+  });
+}
+
 const capital = (title) => title.charAt(0).toUpperCase() + title.slice(1);
 
 /**
  * `records` : toutes les notices gardées depuis le catalogue. `images` : celles qui ont une couverture à la BnF.
  * `caps` : nombre de tomes à ne pas dépasser, pour une série mal lue.
  * `names` : titres à corriger, pour les œuvres nouvelles.
+ * `announced` : sorties relues à la main, « donnees/annonces.json ». Elles l'emportent sur la notice.
  * `before` : le fichier publié la veille. Ce qu'il annonçait reste, car des lecteurs l'ont peut-être déjà noté.
  */
-export function build({ records, reference, images = new Set(), jackets = new Set(), before = null, removed = [], caps = {}, names = {}, today }) {
+export function build({ records, reference, images = new Set(), jackets = new Set(), before = null, removed = [], caps = {}, names = {}, announced = [], today }) {
   const out = new Set(removed);
   const works = new Map(reference.works.map((work) => [work.id, { ...work, start: work.volumes }]));
   const hidden = new Set(reference.hidden.map(({ title }) => tight(titleKey(title))));
@@ -163,6 +190,8 @@ export function build({ records, reference, images = new Set(), jackets = new Se
     .map((record) => ({ record, ...sort(record) }))
     .sort((a, b) => (a.book?.number ?? 0) - (b.book?.number ?? 0) || (a.record.created < b.record.created ? -1 : a.record.created > b.record.created ? 1 : a.record.ark < b.record.ark ? -1 : 1));
   const placed = new Set();
+  const dates = new Map();
+  const arrivals = new Map();
   for (const { record, book, sure, reason } of read) {
     if (out.has(record.ark)) skip('retirée à la main', record);
     else if (reason) skip(reason, record);
@@ -212,6 +241,12 @@ export function build({ records, reference, images = new Set(), jackets = new Se
     const own = [book.own, book.part].find((title) => title && titleKey(title) !== titleKey(work.title) && !misspelt(tight(titleKey(title)), tight(titleKey(work.title))) && !/^(tome|volume|vol|t)? ?\d+$/.test(normalize(title)));
     if (own) tome.title ||= capital(own);
     if (book.kind === 'collector') return;
+    const key = `${work.id} ${n}`;
+    const date = releaseOf(record, today);
+    if (date) dates.set(key, [work.id, n, date]);
+    // Un livre d'une année passée, catalogué aujourd'hui, n'est pas une nouveauté.
+    else if (book.year_published === Number(today.slice(0, 4)) || (book.year_published === Number(today.slice(0, 4)) - 1 && today.slice(5) < '02-15'))
+      arrivals.set(key, [work.id, n, record.created.replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3')]);
     // Le distributeur répond par ISBN, la BnF par notice. Sans image confirmée, l'app garde sa couverture à elle.
     const isbn = book.isbn13s.length === 1 && PICTURED.test(normalize(book.publisher)) ? book.isbn13s[0] : '';
     if (isbn && jackets.has(isbn)) tome.covers.push(isbn);
@@ -234,6 +269,10 @@ export function build({ records, reference, images = new Set(), jackets = new Se
     }
     tomes[id] = { total: work.volumes, ...(Object.keys(covers).length && { covers }), ...(Object.keys(titles).length && { titles }) };
   }
+  for (const row of readAnnouncements(announced, works)) dates.set(`${row[0]} ${row[1]}`, row);
+  const since = dayBefore(today, RECENT_DAYS);
+  const byDate = (a, b) => (a[2] < b[2] ? -1 : a[2] > b[2] ? 1 : a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] - b[1]);
+  const useful = ([id, , date]) => !retired.has(id) && date >= since.slice(0, date.length);
   const file = {
     format: 1,
     /** Version des identifiants : l'app ignore un fichier fait pour une autre. */
@@ -243,6 +282,9 @@ export function build({ records, reference, images = new Set(), jackets = new Se
     tomes,
     isbn,
     retired: [...retired].sort(),
+    /** Lus depuis l'app 1.16. Les versions d'avant les ignorent. */
+    sorties: [...dates.values()].filter(useful).sort(byDate),
+    arrivees: [...arrivals].filter(([key, row]) => !dates.has(key) && useful(row)).map(([, row]) => row).sort(byDate),
   };
   return { file, left };
 }

@@ -40,6 +40,7 @@ async function main() {
   const now = Date.now();
   const state = read('donnees/notices.json', { records: [], images: [], jackets: [], asked: {} });
   const { retirer = [], limiter = {}, titres = {} } = read('donnees/corrections.json', {});
+  const announced = read('donnees/annonces.json', []);
   const reference = readReference(new URL('donnees/app/', import.meta.url).pathname);
   const known = new Map(state.records.map((record) => [record.ark, record]));
   const failures = [];
@@ -114,7 +115,7 @@ async function main() {
   }
 
   const before = read('public/nouveautes.json', null);
-  const { file, left } = build({ records, reference, images, jackets, before, removed: retirer, caps: limiter, names: titres, today: new Date(now).toISOString().slice(0, 10) });
+  const { file, left } = build({ records, reference, images, jackets, before, removed: retirer, caps: limiter, names: titres, announced, today: new Date(now).toISOString().slice(0, 10) });
   if (!process.argv.includes('--forcer')) check(file, before);
   mkdirSync(here('public/'), { recursive: true });
   const row = (value) => JSON.stringify(value);
@@ -122,6 +123,7 @@ async function main() {
   write('public/nouveautes.json', `${JSON.stringify(file)}\n`);
   const tomes = Object.entries(file.tomes).reduce((sum, [id, { total }]) => sum + total - (reference.works.find((work) => work.id === id)?.volumes ?? 0), 0);
   console.log(`Séries complétées : ${Object.keys(file.tomes).length - file.works.length}. Œuvres nouvelles : ${file.works.length}. Tomes ajoutés : ${tomes}.`);
+  console.log(`Sorties datées : ${file.sorties.length}. Arrivées récentes : ${file.arrivees.length}.`);
   console.log('Laissées de côté :', Object.fromEntries(Object.entries(left).map(([reason, arks]) => [reason, arks.length])));
   if (failures.length) console.log(`À reprendre demain : ${failures.join(' ; ')}`);
 }
